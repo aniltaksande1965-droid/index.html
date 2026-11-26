@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cabin Crew Knowledge Quiz</title>
+<style>
+:root{--navy:#10243a;--blue:#176b87;--gold:#f2b84b;--paper:#f4f7fa;--ink:#1e293b;--muted:#64748b;--green:#16845b;--red:#c2413b}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eaf1f7,#f8fafc);font-family:Arial,Helvetica,sans-serif;color:var(--ink);line-height:1.5}
+.wrap{max-width:900px;margin:36px auto;padding:0 18px}.hero{background:linear-gradient(120deg,#10243a,#176b87);color:white;padding:30px;border-radius:20px 20px 0 0;position:relative;overflow:hidden}
+.hero:after{content:"✈";position:absolute;right:35px;top:10px;font-size:100px;opacity:.13;transform:rotate(-12deg)}
+.kicker{text-transform:uppercase;letter-spacing:2px;font-size:12px;color:#f8ce78;font-weight:bold}.hero h1{font-size:clamp(27px,5vw,40px);margin:8px 0}.hero p{margin:0;color:#d9e7ef;max-width:620px}
+.panel{background:white;padding:26px;border-radius:0 0 20px 20px;box-shadow:0 14px 40px #19344b18}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:14px;margin-bottom:14px}
+.track{height:8px;background:#e7edf2;border-radius:20px;overflow:hidden;margin-bottom:25px}.fill{height:100%;background:var(--gold);width:0;transition:width .25s}
+.question{font-size:21px;font-weight:700;margin:8px 0 20px}.options{display:grid;gap:11px}
+.option{display:flex;align-items:flex-start;gap:12px;border:1.5px solid #dbe3ea;border-radius:12px;padding:14px 15px;cursor:pointer;transition:.15s;background:#fff}
+.option:hover{border-color:var(--blue);background:#f5fbfd}.option input{margin-top:4px;accent-color:var(--blue);transform:scale(1.15)}.option.selected{border-color:var(--blue);background:#edf7fa}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:24px;flex-wrap:wrap}
+button{border:0;border-radius:10px;padding:12px 20px;font-weight:700;font-size:15px;cursor:pointer}
+.primary{background:var(--blue);color:white}.primary:hover{background:#10566d}.secondary{background:#e8eef3;color:var(--navy)}button:disabled{opacity:.45;cursor:not-allowed}
+.note{font-size:13px;color:var(--muted);margin-top:15px}
+.feedback{margin-top:18px;padding:14px;border-radius:10px;background:#f1f5f9;font-size:14px}.feedback.good{border-left:4px solid var(--green)}.feedback.bad{border-left:4px solid var(--red)}
+.result{text-align:center;padding:15px 0}.score{font-size:54px;font-weight:800;color:var(--blue);margin:5px}.result h2{font-size:28px;margin:8px 0}.review{text-align:left;margin-top:24px}.review-item{padding:15px 0;border-top:1px solid #e2e8f0}.review-item strong{display:block;margin-bottom:5px}.correct{color:var(--green);font-weight:bold}.wrong{color:var(--red);font-weight:bold}
+.hidden{display:none}.small{font-size:13px;color:var(--muted)}
+@media(max-width:560px){.wrap{margin:14px auto}.hero,.panel{padding:20px}.question{font-size:18px}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="kicker">Aviation • Career Readiness</div>
+    <h1>Cabin Crew Knowledge Quiz</h1>
+    <p>Test your understanding of cabin crew responsibilities, passenger care, safety procedures and professional skills.</p>
+  </header>
+  <main class="panel">
+    <section id="quiz">
+      <div class="meta"><span id="counter">Question 1 of 15</span><span id="progressText">0% completed</span></div>
+      <div class="track"><div class="fill" id="progress"></div></div>
+      <div class="question" id="question"></div>
+      <div class="options" id="options"></div>
+      <div id="feedback" class="feedback hidden" aria-live="polite"></div>
+      <div class="actions">
+        <button class="secondary" id="restartTop" type="button">Restart quiz</button>
+        <button class="primary" id="next" type="button" disabled>Check answer</button>
+      </div>
+      <p class="note">Choose one answer for each question. Your score and explanations will appear at the end.</p>
+    </section>
+    <section id="result" class="result hidden" aria-live="polite"></section>
+  </main>
+</div>
+<script>
+const questions = [
+ {q:"What is the primary responsibility of cabin crew during a flight?",a:["Serving meals and beverages","Ensuring passenger safety and providing service","Selling duty-free products","Managing aircraft navigation"],c:1,e:"Passenger safety is the cabin crew's primary responsibility. Customer service is important, but it comes after safety."},
+ {q:"When should cabin crew conduct a safety demonstration or ensure passengers receive the safety briefing?",a:["Only on international flights","As required by the airline's procedures before take-off","After the aircraft reaches cruising altitude","Only when a passenger asks"],c:1,e:"Safety briefings are completed before take-off in accordance with the operator's procedures and applicable regulations."},
+ {q:"What does the term 'galley' mean on an aircraft?",a:["The passenger boarding bridge","The onboard food and beverage preparation area","The aircraft's luggage hold","The flight deck"],c:1,e:"The galley is the designated onboard area where cabin crew store, prepare and organize food and beverages."},
+ {q:"A passenger appears anxious during turbulence. What is the best response?",a:["Ignore the passenger","Tell them turbulence is always harmless","Calmly reassure them, follow procedures and ensure they are seated with their seat belt fastened","Move them to another seat immediately"],c:2,e:"Use calm, clear communication and follow the crew's turbulence procedures. Passengers should be seated with seat belts fastened when instructed."},
+ {q:"What should a cabin crew member do after noticing smoke in the cabin?",a:["Wait to see whether it disappears","Immediately follow the aircraft's fire and smoke procedure and alert the crew","Open an aircraft door","Ask passengers to investigate"],c:1,e:"Smoke can indicate a serious onboard hazard. Crew must act promptly, communicate and follow the aircraft-specific checklist and training."},
+ {q:"Which quality is especially important when communicating with passengers from different backgrounds?",a:["Patience and cultural sensitivity","Using complicated technical terms","Speaking as quickly as possible","Avoiding eye contact with everyone"],c:0,e:"Patience, respect and cultural awareness help cabin crew communicate clearly with passengers from diverse backgrounds."},
+ {q:"What is the purpose of a pre-flight cabin safety check?",a:["To check passengers' ticket prices","To confirm the cabin and required safety equipment are ready","To select the in-flight movie","To count meals for the return flight"],c:1,e:"Pre-flight checks help confirm that the cabin is prepared and required safety equipment is present and serviceable, according to procedures."},
+ {q:"A passenger refuses to fasten their seat belt when instructed. What should crew do?",a:["Follow the airline's safety and escalation procedures","Allow it if the passenger is travelling alone","Offer a free drink instead","Restrain the passenger without following procedure"],c:0,e:"Crew should explain the safety requirement, repeat the instruction as appropriate and follow the operator's procedures for non-compliance."},
+ {q:"Which item is commonly included in an aircraft cabin crew safety briefing or training?",a:["Aircraft engine repair","Emergency exits and evacuation procedures","Flight route pricing","Air traffic control radar operation"],c:1,e:"Cabin crew training includes emergency equipment, exits, evacuation procedures, communication and other safety responsibilities."},
+ {q:"What is the most appropriate way to handle a passenger complaint?",a:["Argue to prove the passenger is wrong","Listen carefully, remain professional and seek an appropriate solution","Promise anything the passenger requests","Discuss the complaint loudly with other passengers"],c:1,e:"Active listening, empathy and professional communication help crew understand the issue and respond within airline policy."},
+ {q:"What does 'brace position' refer to?",a:["A position used by passengers and crew for protection during certain emergency situations","A way to store cabin baggage","A method of serving meals","A standard standing posture for boarding"],c:0,e:"The brace position is a protective body position used when instructed in certain emergency situations. Follow the aircraft-specific safety briefing."},
+ {q:"Why must cabin baggage be stowed securely before take-off and landing?",a:["To make the cabin look tidy only","To prevent baggage from becoming a hazard during aircraft movement or an emergency","To increase the aircraft's cruising speed","To make boarding faster"],c:1,e:"Unsecured baggage can injure people, obstruct aisles or exits, and become dangerous during sudden movement or evacuation."},
+ {q:"Which behaviour best demonstrates teamwork among cabin crew?",a:["Working independently and withholding information","Sharing relevant information and supporting colleagues","Leaving difficult tasks for another crew member","Giving passengers conflicting instructions"],c:1,e:"Clear communication, coordination and mutual support help the crew maintain safety and deliver consistent service."},
+ {q:"What should crew do if a passenger becomes seriously unwell?",a:["Diagnose the condition themselves","Follow onboard medical-response procedures, alert the appropriate crew and seek qualified assistance","Give medication from their personal bag","Wait until landing without informing anyone"],c:1,e:"Cabin crew should follow their training and the airline's medical procedures, communicate with the flight deck and seek qualified assistance."},
+ {q:"Which statement best describes professional grooming for cabin crew?",a:["It is only important during recruitment","It supports a neat, hygienic and professional appearance in line with airline standards","It replaces the need for safety training","It is identical at every airline"],c:1,e:"Airlines set grooming and uniform standards. A neat, hygienic appearance supports professionalism, but does not replace competence or safety training."}
+];
+let index=0, answers=Array(questions.length).fill(null), checked=false;
+const $=id=>document.getElementById(id);
+function render(){
+ const item=questions[index]; checked=false;
+ $("counter").textContent=`Question ${index+1} of ${questions.length}`;
+ $("progressText").textContent=`${Math.round(index/questions.length*100)}% completed`;
+ $("progress").style.width=`${index/questions.length*100}%`;
+ $("question").textContent=item.q; $("options").innerHTML=""; $("feedback").className="feedback hidden"; $("feedback").textContent="";
+ item.a.forEach((label,i)=>{
+  const el=document.createElement("label"); el.className="option";
+  const radio=document.createElement("input"); radio.type="radio"; radio.name="answer"; radio.value=i;
+  radio.checked=answers[index]===i;
+  radio.addEventListener("change",()=>{answers[index]=i;document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));el.classList.add("selected");$("next").disabled=false;});
+  const span=document.createElement("span"); span.textContent=label;
+  el.append(radio,span); if(radio.checked)el.classList.add("selected"); $("options").append(el);
+ });
+ $("next").textContent="Check answer"; $("next").disabled=answers[index]===null;
+ $("restartTop").textContent="Restart quiz";
+}
+function check(){
+ if(!checked){
+  if(answers[index]===null)return;
+  checked=true; const item=questions[index], correct=answers[index]===item.c;
+  $("feedback").className="feedback "+(correct?"good":"bad");
+  $("feedback").textContent=(correct?"Correct! ":"Not quite. ")+item.e;
+  document.querySelectorAll('input[name="answer"]').forEach(x=>x.disabled=true);
+  $("next").textContent=index===questions.length-1?"See results":"Next question";
+ }else if(index<questions.length-1){index++;render();}else showResult();
+}
+function showResult(){
+ $("quiz").classList.add("hidden"); $("result").classList.remove("hidden");
+ const score=answers.reduce((n,a,i)=>n+(a===questions[i].c?1:0),0);
+ const pct=Math.round(score/questions.length*100);
+ const message=pct>=85?"Excellent work! You have a strong foundation.":pct>=65?"Good effort! Review the explanations to strengthen your knowledge.":"A good start. Revisit the topics and try the quiz again.";
+ $("result").innerHTML=`<div class="kicker" style="color:#176b87">Your result</div><div class="score">${score}/${questions.length}</div><h2>${pct}% score</h2><p>${message}</p><button class="primary" id="again">Try again</button><div class="review"><h3>Answer review</h3>${questions.map((q,i)=>`<div class="review-item"><strong>${i+1}. ${q.q}</strong><div class="${answers[i]===q.c?'correct':'wrong'}">${answers[i]===q.c?'Your answer is correct':'Your answer: '+(answers[i]===null?'Not answered':q.a[answers[i]])}</div><div><b>Correct answer:</b> ${q.a[q.c]}</div><div class="small">${q.e}</div></div>`).join("")}</div>`;
+ $("again").addEventListener("click",restart);
+ $("progress").style.width="100%";
+}
+function restart(){index=0;answers=Array(questions.length).fill(null);$("result").classList.add("hidden");$("quiz").classList.remove("hidden");render();}
+$("next").addEventListener("click",check);$("restartTop").addEventListener("click",restart);render();
+</script>
+</body>
+</html>
